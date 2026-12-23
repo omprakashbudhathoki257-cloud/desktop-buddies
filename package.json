@@ -1,0 +1,6 @@
+{"name":"desktop-buddies","version":"1.0.0","description":"Floating desktop companions","author":"Desktop Buddies","main":"main.js",
+"scripts":{"start":"electron .","dist":"electron-builder --win --publish never"},
+"devDependencies":{"electron":"^39.0.0","electron-builder":"^26.0.0"},
+"build":{"appId":"com.desktopbuddies.app","productName":"DesktopBuddies","files":["*.js","*.html","icon.png"],
+"win":{"icon":"icon.png","target":["nsis","portable"]},
+"nsis":{"artifactName":"DesktopBuddies-Setup.exe"},"portable":{"artifactName":"DesktopBuddies-Portable.exe"}}}

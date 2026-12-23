@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src file:;style-src 'unsafe-inline';script-src 'self' 'unsafe-inline'">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}body{display:grid;place-items:center}
+img{position:absolute;cursor:grab;user-select:none}</style><img id="p" draggable="false" alt="">
+<script src="common.js"></script><script>
+let item;const show=i=>{item=i;p.style.width=i.size+'px';p.style.transform=`rotate(${i.rot}deg)`;if(p.src!==i.url)p.src=i.url};
+p.onload=()=>buddy.ratio(p.naturalHeight/p.naturalWidth);
+buddy.get().then(show);buddy.on('item',show);pointer(p);
+</script>

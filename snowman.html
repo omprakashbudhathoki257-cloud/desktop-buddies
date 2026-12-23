@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'unsafe-inline';script-src 'self' 'unsafe-inline'">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none;font:12px "Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+#say{background:#fff;color:#23344d;border:2px solid #9ec5e8;border-radius:12px;padding:3px 9px;margin-bottom:4px;opacity:0;transition:opacity .2s}
+#say.on{opacity:1}
+svg{cursor:grab;overflow:visible;margin-bottom:20px}
+g{transform-box:fill-box;transform-origin:50% 100%}
+#all{animation:breathe 3s ease-in-out infinite}
+.face{display:none}
+[data-m=idle] .idle,[data-m=wave] .happy,[data-m=happy] .happy,[data-m=excited] .happy,[data-m=surprised] .surprised,[data-m=shy] .shy,[data-m=sleepy] .sleepy{display:inline}
+.idle{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+[data-m=excited] #all{animation:hop .35s ease-in-out infinite}
+[data-m=surprised] #all{animation:swing .6s ease-in-out infinite;transform-origin:50% 0}
+[data-m=sleepy] #all{animation-duration:6s}
+[data-m=wave] #arm,[data-m=excited] #arm{animation:wave .4s ease-in-out infinite alternate}
+#arm{transform-origin:0 100%}
+.wiggle svg{animation:swing .8s}
+@keyframes breathe{50%{transform:scale(1.03,.97)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes hop{50%{transform:translateY(-8px)}}
+@keyframes swing{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes wave{to{transform:rotate(-35deg)}}
+</style>
+<div id="say"></div>
+<svg id="s" viewBox="0 0 100 120" data-m="idle"><g id="all">
+<path d="M24 72 6 60m7 5-7 2" stroke="#7a5236" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g id="arm"><path d="M76 72 94 58m-7 5 8 2" stroke="#7a5236" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+<g fill="#fbfdff" stroke="#a9c8e6" stroke-width="2"><circle cx="50" cy="88" r="30"/><circle cx="50" cy="44" r="25"/></g>
+<path d="M29 59q21 12 42 0l1 8q-22 12-44 0zM62 68l9 18-9 3-6-19z" fill="#e4576b"/>
+<path d="M32 26q1-24 18-24t18 24z" fill="#3d6fb6"/><rect x="29" y="22" width="42" height="8" rx="4" fill="#8fd3c8"/><circle cx="50" cy="3" r="5" fill="#fff" stroke="#a9c8e6"/>
+<g fill="#23344d" stroke="#23344d" stroke-width="2.5" stroke-linecap="round">
+<g class="face idle"><circle cx="41" cy="40" r="2.5"/><circle cx="59" cy="40" r="2.5"/><path d="M43 52q7 5 14 0" fill="none"/></g>
+<g class="face happy" fill="none"><path d="M37 41q4-6 8 0M55 41q4-6 8 0M41 51q9 10 18 0"/></g>
+<g class="face surprised"><circle cx="41" cy="39" r="4"/><circle cx="59" cy="39" r="4"/><ellipse cx="50" cy="54" rx="3" ry="4"/></g>
+<g class="face shy" fill="none"><path d="M37 40h8M55 40h8M46 53q4-3 8 0"/></g>
+<g class="face sleepy" fill="none"><path d="M37 40q4 3 8 0M55 40q4 3 8 0M47 53h6"/></g></g>
+<path d="m50 44 16 4-16 3z" fill="#f59a3c"/>
+<g fill="#ff9fb2" opacity=".7"><ellipse cx="34" cy="48" rx="4" ry="2.5"/><ellipse cx="67" cy="47" rx="4" ry="2.5"/></g>
+<g fill="#23344d"><circle cx="50" cy="82" r="2.5"/><circle cx="50" cy="93" r="2.5"/></g>
+</g></svg>
+<script src="common.js"></script><script>
+let back,nap,clicks=[];
+const lines={happy:'Hi!',wave:'Hello there!',excited:'Yay! Yay!',surprised:'Whoa!',shy:'Oh… thank you',sleepy:'Zzz…',idle:''};
+function mood(m,ms=1800,text=lines[m]){
+  s.dataset.m=m;say.textContent=text;say.className=text?'on':'';clearTimeout(back);
+  if(ms)back=setTimeout(()=>mood('idle',0),ms);
+}
+function awake(){clearTimeout(nap);nap=setTimeout(()=>mood('sleepy',0),45000)}
+pointer(s,{
+  click(){awake();const t=Date.now();clicks=clicks.filter(c=>t-c<2000).concat(t);mood(clicks.length>3?'excited':clicks.length%2?'happy':'wave')},
+  lift(){awake();mood('surprised',0)},drop(){awake();mood('happy',1200,'Nice spot!')}
+});
+s.onpointerenter=()=>{if(s.dataset.m==='sleepy'){awake();mood('surprised',1000,'Oh!')}};
+setInterval(()=>{if(s.dataset.m!=='idle')return;document.body.className='wiggle';setTimeout(()=>document.body.className='',900)},11000);
+const show=i=>{s.style.width=i.size+'px';s.style.height=i.size*1.2+'px'};
+buddy.get().then(show);buddy.on('item',show);buddy.on('mood',m=>{awake();mood(m,m==='sleepy'?0:2200)});awake();
+</script>
