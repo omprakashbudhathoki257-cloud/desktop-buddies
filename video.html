@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';media-src file:;style-src 'unsafe-inline';script-src 'self' 'unsafe-inline'">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}body{display:grid;place-items:center}
+#v,#bad{position:absolute;cursor:grab;user-select:none}#bad{font:12px sans-serif;background:#fff;color:#23344d;padding:4px;border-radius:6px}</style>
+<video id="v" playsinline disablepictureinpicture preload="auto"></video><div id="bad" hidden>Can’t play</div>
+<script src="common.js"></script><script>
+let item,hidden=false,ready=false;
+function apply(){
+  v.style.width=item.size+'px';v.style.transform=`rotate(${item.rot}deg)`;
+  v.loop=item.loop;v.muted=item.muted;v.volume=item.volume;v.defaultPlaybackRate=v.playbackRate=item.rate;
+  if(item.paused||hidden)v.pause();else v.play().catch(()=>{});
+}
+const report=()=>{if(ready&&!v.ended)buddy.progress(v.currentTime)};
+v.onloadedmetadata=()=>{ready=true;buddy.ratio(v.videoHeight/v.videoWidth);if(item.time<v.duration)v.currentTime=item.time;apply()};
+v.onerror=()=>{v.hidden=true;bad.hidden=false};
+v.onpause=report;v.onended=()=>buddy.ended();setInterval(()=>{if(!v.paused)report()},5000);
+function show(i){item=i;hidden=i.hidden;if(!v.src)v.src=i.url;apply()}
+buddy.get().then(show);buddy.on('item',show);
+buddy.on('cmd',c=>{if(c==='restart')v.currentTime=0;else{hidden=c==='hide';apply()}});
+pointer(v);pointer(bad);
+</script>
